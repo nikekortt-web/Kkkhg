@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fff8fb">
+<title>Beauty Master — Личный кабинет мастера</title>
+<style>
+
+:root{
+  --bg:#fbf8fa; --panel:#fff; --text:#202026; --muted:#8c8890; --line:#eee7eb;
+  --accent:#e95d91; --accent-2:#d9477d; --accent-soft:#fff0f6;
+  --green:#29a66f; --green-soft:#eaf8f1; --red:#e14d5a; --red-soft:#fff0f1;
+  --orange:#ef8a2e; --orange-soft:#fff4e8; --yellow:#d8a600; --yellow-soft:#fff9df;
+  --shadow:0 10px 30px rgba(53,33,43,.07); --radius:20px; --radius-sm:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--bg)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+.app-shell{min-height:100vh;display:flex}
+.sidebar{width:250px;background:#fff;border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 18px;font-weight:800;font-size:18px}
+.brand-mark{width:36px;height:36px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:900}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav button,.bottom-nav button{border:0;background:transparent;color:#77717a;border-radius:14px;padding:12px 13px;display:flex;align-items:center;gap:11px;text-align:left;font-weight:600}
+.nav button:hover,.bottom-nav button:hover{background:#faf5f7;color:var(--text)}
+.nav button.active,.bottom-nav button.active{background:var(--accent-soft);color:var(--accent-2)}
+.nav-icon{width:20px;height:20px;display:grid;place-items:center;font-size:17px}
+.sidebar-footer{margin-top:auto;color:var(--muted);font-size:12px;padding:8px}
+.main{flex:1;min-width:0}
+.content{max-width:1250px;margin:0 auto;padding:28px 32px 50px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}
+.eyebrow{font-size:13px;color:var(--muted);margin-bottom:5px}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;letter-spacing:-.03em}
+h2{font-size:20px;letter-spacing:-.02em}
+h3{font-size:16px}
+.top-actions{display:flex;gap:9px}
+.icon-btn,.btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:13px;padding:10px 14px;font-weight:700}
+.icon-btn{width:42px;height:42px;padding:0;display:grid;place-items:center}
+.btn:hover,.icon-btn:hover{border-color:#ddd1d8;background:#fffafb}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.btn-danger{color:var(--red);border-color:#f4d3d6;background:#fff7f7}
+.btn-ghost{background:transparent}
+.grid{display:grid;gap:14px}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.metric-label{font-size:12px;color:var(--muted);margin-bottom:8px}
+.metric-value{font-size:24px;font-weight:800;letter-spacing:-.03em}
+.metric-sub{font-size:12px;color:var(--muted);margin-top:5px}
+.metric.accent{background:var(--accent-soft);border-color:#f8d8e5}
+.metric.success{background:var(--green-soft);border-color:#d6f1e4}
+.metric.danger{background:var(--red-soft);border-color:#f7d8dc}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.section{margin-top:24px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.two-col{display:grid;grid-template-columns:1.35fr .85fr;gap:16px}
+.list{display:flex;flex-direction:column}
+.list-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.list-row:last-child{border-bottom:0}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--accent-soft);color:var(--accent-2);display:grid;place-items:center;font-weight:800;flex:0 0 auto}
+.avatar.large{width:68px;height:68px;font-size:22px}
+.row-main{min-width:0;flex:1}
+.row-title{font-weight:750}
+.row-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.row-right{text-align:right;white-space:nowrap}
+.price{font-weight:800}
+.status{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:750}
+.status-paid,.status-done{background:var(--green-soft);color:var(--green)}
+.status-unpaid{background:var(--red-soft);color:var(--red)}
+.status-today{background:var(--orange-soft);color:var(--orange)}
+.status-soon{background:var(--yellow-soft);color:#9b7600}
+.status-overdue{background:var(--red-soft);color:var(--red)}
+.searchbar{display:flex;gap:9px;align-items:center;margin-bottom:14px}
+.input,.select,.textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:11px 13px;outline:none}
+.input:focus,.select:focus,.textarea:focus{border-color:#efb4c9;box-shadow:0 0 0 3px #fff0f6}
+.textarea{min-height:100px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;color:#6f6970;font-weight:700}
+.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(27,20,25,.42);display:grid;place-items:center;padding:18px;z-index:50}
+.modal{width:min(680px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:24px;padding:22px;box-shadow:0 25px 70px rgba(0,0,0,.2)}
+.modal-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:18px}
+.hidden{display:none!important}
+.calendar-wrap{overflow:auto}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(95px,1fr));min-width:700px}
+.cal-head{padding:9px 7px;font-size:11px;color:var(--muted);font-weight:800;text-align:center}
+.cal-day{min-height:92px;border:1px solid var(--line);margin:-1px 0 0 -1px;padding:8px;position:relative;background:#fff}
+.cal-day.muted{background:#fbfafb;color:#b8b2b7}
+.cal-day.selected{background:var(--accent-soft);outline:2px solid #f2aac4;z-index:1}
+.cal-num{font-size:12px;font-weight:800}
+.cal-dot{margin-top:8px;font-size:10px;color:var(--accent-2)}
+.day-detail{margin-top:16px}
+.tabs{display:flex;gap:5px;background:#f7f3f5;padding:4px;border-radius:13px;width:max-content}
+.tab{border:0;background:transparent;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:750;color:#7d767d}
+.tab.active{background:#fff;color:var(--accent-2);box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.reminder-list{display:flex;flex-direction:column;gap:9px}
+.reminder{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+.reminder-icon{width:38px;height:38px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;flex:0 0 auto}
+.reminder-body{flex:1;min-width:0}
+.reminder-title{font-weight:780}
+.reminder-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.reminder-actions{display:flex;gap:7px}
+.finance-hero{background:#1f1f22;color:#fff;border-radius:20px;padding:22px}
+.finance-hero .muted{color:#bcb8bd}
+.finance-profit{font-size:32px;font-weight:850;margin-top:6px}
+.bar-list{display:flex;flex-direction:column;gap:12px}
+.bar-row{display:grid;grid-template-columns:150px 1fr 90px;gap:10px;align-items:center;font-size:12px}
+.bar-track{height:9px;background:#f2eaee;border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:99px}
+.progress{height:10px;background:#f1eaee;border-radius:99px;overflow:hidden}
+.progress>div{height:100%;background:var(--accent);border-radius:99px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted)}
+.empty strong{display:block;color:var(--text);margin-bottom:5px}
+.settings-list{display:flex;flex-direction:column}
+.settings-item{padding:15px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}
+.settings-item:last-child{border-bottom:0}
+.switch{display:inline-flex;align-items:center;gap:8px}
+.switch input{width:40px;height:22px;accent-color:var(--accent)}
+.bottom-nav{display:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#222;color:#fff;border-radius:999px;padding:11px 15px;font-size:13px;font-weight:700;z-index:100;transition:.2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.kpi-note{font-size:12px;color:var(--muted)}
+.inline-actions{display:flex;gap:7px;flex-wrap:wrap}
+.profile-head{display:flex;gap:16px;align-items:center}
+.profile-info{flex:1}
+.profile-name{font-size:24px;font-weight:850}
+.vip{display:inline-flex;padding:4px 8px;border-radius:999px;background:#ffe4ef;color:#c33f70;font-size:10px;font-weight:800;margin-left:6px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat-box{background:#faf7f8;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat-box .v{font-size:18px;font-weight:800}
+.stat-box .l{font-size:11px;color:var(--muted);margin-top:4px}
+.divider{height:1px;background:var(--line);margin:18px 0}
+.small{font-size:12px}
+.muted{color:var(--muted)}
+.notice{padding:12px 14px;background:var(--accent-soft);border:1px solid #f8d8e5;border-radius:14px;font-size:12px}
+.mobile-title{display:none}
+@media(max-width:900px){
+  .sidebar{display:none}
+  .content{padding:22px 16px 96px}
+  .bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(6,1fr);left:0;right:0;bottom:0;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:7px 7px calc(7px + env(safe-area-inset-bottom));z-index:40}
+  .bottom-nav button{padding:7px 2px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;font-size:10px}
+  .bottom-nav button.add{background:var(--accent);color:#fff;border-radius:14px;margin:0 3px}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two-col{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  h1{font-size:25px}
+  .topbar{align-items:center}
+  .top-actions .btn:not(.btn-primary){display:none}
+  .metrics{gap:9px}
+  .metric{padding:13px}
+  .metric-value{font-size:21px}
+  .card{padding:16px;border-radius:18px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .form-actions{position:sticky;bottom:0;background:#fff;padding-top:10px}
+  .stat-grid{grid-template-columns:1fr}
+  .bar-row{grid-template-columns:105px 1fr 70px}
+  .profile-name{font-size:21px}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" aria-live="polite"></div>
+<script>
+
+const KEY = "beauty_master_v1";
+const uid = (prefix="id") => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,8)}`;
+
+const defaults = {
+  clients: [
+    {id:"c1",name:"Мария Иванова",phone:"+7 999 123-45-67",preferences:"Френч, нежные оттенки",notes:"Предпочитает тишину во время работы",vip:true},
+    {id:"c2",name:"Анна Смирнова",phone:"+7 999 123-45-78",preferences:"",notes:"",vip:false},
+    {id:"c3",name:"Екатерина Васильева",phone:"+7 999 345-67-89",preferences:"",notes:"",vip:false},
+    {id:"c4",name:"Ольга Петрова",phone:"+7 999 456-78-90",preferences:"",notes:"",vip:false},
+    {id:"c5",name:"Наталья Соколова",phone:"+7 999 567-89-01",preferences:"",notes:"",vip:false}
+  ],
+  services: [
+    {id:"s1",name:"Маникюр",price:1500,duration:60,category:"Маникюр",description:"Классический маникюр"},
+    {id:"s2",name:"Маникюр + покрытие",price:2500,duration:90,category:"Маникюр",description:"Маникюр с покрытием гель-лаком"},
+    {id:"s3",name:"Наращивание",price:3500,duration:120,category:"Наращивание",description:"Наращивание и оформление"},
+    {id:"s4",name:"Педикюр",price:2000,duration:90,category:"Педикюр",description:"Классический педикюр"},
+    {id:"s5",name:"Снятие покрытия",price:500,duration:30,category:"Дополнительно",description:"Снятие старого покрытия"},
+    {id:"s6",name:"Дизайн",price:300,duration:20,category:"Дополнительно",description:"Дизайн ногтей"}
+  ],
+  appointments: [
+    {id:"a1",clientId:"c1",date:"2026-08-10",time:"10:00",serviceId:"s2",price:2500,paymentMethod:"Карта",paymentStatus:"paid",comment:"Френч, длина 2"},
+    {id:"a2",clientId:"c2",date:"2026-08-10",time:"13:00",serviceId:"s3",price:3500,paymentMethod:"Перевод",paymentStatus:"paid",comment:""},
+    {id:"a3",clientId:"c4",date:"2026-08-10",time:"16:00",serviceId:"s4",price:2000,paymentMethod:"Наличные",paymentStatus:"paid",comment:""},
+    {id:"a4",clientId:"c1",date:"2026-07-28",time:"11:00",serviceId:"s2",price:2700,paymentMethod:"Карта",paymentStatus:"paid",comment:""},
+    {id:"a5",clientId:"c1",date:"2026-07-15",time:"10:00",serviceId:"s1",price:2400,paymentMethod:"Перевод",paymentStatus:"paid",comment:""},
+    {id:"a6",clientId:"c2",date:"2026-08-08",time:"12:00",serviceId:"s3",price:3500,paymentMethod:"Карта",paymentStatus:"paid",comment:""}
+  ],
+  expenses: [
+    {id:"e1",name:"Гель-лаки",category:"Материалы",amount:4500,date:"2026-08-08",comment:"Новые оттенки"},
+    {id:"e2",name:"Реклама",category:"Реклама",amount:5000,date:"2026-08-03",comment:"Продвижение"},
+    {id:"e3",name:"Аренда кабинета",category:"Аренда",amount:15000,date:"2026-08-01",comment:"Август"}
+  ],
+  reminders: [
+    {id:"r1",title:"Аренда кабинета",type:"Платёж",amount:15000,date:"2026-09-01",repeat:"monthly",advance:3,comment:"Оплатить до 5 числа",done:false},
+    {id:"r2",title:"Заказать перчатки",type:"Закупка",amount:0,date:"2026-08-12",repeat:"none",advance:1,comment:"",done:false},
+    {id:"r3",title:"Купить гель-лаки",type:"Закупка",amount:0,date:"2026-08-15",repeat:"none",advance:2,comment:"",done:false},
+    {id:"r4",title:"Оплатить интернет",type:"Платёж",amount:1200,date:"2026-08-20",repeat:"monthly",advance:3,comment:"",done:false}
+  ],
+  goals: [{id:"g1",name:"Цель месяца",amount:200000,period:"2026-08"}],
+  settings:{masterName:"Мастер",studioName:"Beauty Studio",phone:"",currency:"₽",workStart:"10:00",workEnd:"20:00"},
+  initialized:true
+};
+
+function freshState(){
+  return JSON.parse(JSON.stringify(defaults));
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw){ const s=freshState(); saveState(s); return s; }
+    return {...freshState(),...JSON.parse(raw)};
+  }catch(e){
+    console.error(e);
+    const s=freshState(); saveState(s); return s;
+  }
+}
+function saveState(state){ localStorage.setItem(KEY,JSON.stringify(state)); }
+function resetState(){ localStorage.removeItem(KEY); }
+
+
+
+
+const money = (n, currency="₽") => `${new Intl.NumberFormat("ru-RU").format(Math.round(Number(n)||0))} ${currency}`;
+const isoToday = () => new Date().toISOString().slice(0,10);
+const fmtDate = (iso, opts={day:"numeric",month:"long",year:"numeric"}) => {
+  if(!iso) return "—";
+  return new Intl.DateTimeFormat("ru-RU",opts).format(new Date(`${iso}T12:00:00`));
+};
+const shortDate = iso => fmtDate(iso,{day:"numeric",month:"short"});
+const initials = name => (name||"").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase() || "?";
+const monthKey = iso => iso?.slice(0,7) || "";
+const daysInMonth = (year,month) => new Date(year,month+1,0).getDate();
+const pad = n => String(n).padStart(2,"0");
+const dateISO = (y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const addRepeat = (iso, repeat) => {
+  const d=new Date(`${iso}T12:00:00`);
+  if(repeat==="daily") d.setDate(d.getDate()+1);
+  if(repeat==="weekly") d.setDate(d.getDate()+7);
+  if(repeat==="monthly") d.setMonth(d.getMonth()+1);
+  if(repeat==="yearly") d.setFullYear(d.getFullYear()+1);
+  return d.toISOString().slice(0,10);
+};
+const plural = (n, one, few, many) => {
+  const x=Math.abs(n)%100, y=x%10;
+  if(x>=11&&x<=19) return many;
+  if(y===1) return one;
+  if(y>=2&&y<=4) return few;
+  return many;
+};
+const escapeHTML = s => String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+const daysDiff = (a,b) => Math.round((new Date(`${a}T12:00:00`)-new Date(`${b}T12:00:00`))/86400000);
+
+
+
+
+
+let state=loadState();
+let route="home";
+let calendarDate=new Date();
+let selectedDate=isoToday();
+let reminderTab="today";
+let financePeriod="month";
+let editing=null;
+
+const app=document.querySelector("#app");
+const toast=document.querySelector("#toast");
+
+const navItems=[
+  ["home","⌂","Главная"],["calendar","▣","Календарь"],["new","＋","Визит"],["clients","♙","Клиенты"],["reminders","♧","Напоминания"],["more","⋯","Ещё"]
+];
+
+function save(){saveState(state)}
+function notify(msg){toast.textContent=msg;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),1800)}
+function client(id){return state.clients.find(x=>x.id===id)}
+function service(id){return state.services.find(x=>x.id===id)}
+function apptsForDate(date){return state.appointments.filter(x=>x.date===date).sort((a,b)=>a.time.localeCompare(b.time))}
+function monthAppts(key){return state.appointments.filter(x=>x.date.startsWith(key))}
+function monthExpenses(key){return state.expenses.filter(x=>x.date.startsWith(key))}
+function calc(period="month"){
+  const now=new Date();
+  let from,to;
+  if(period==="day"){from=to=isoToday()}
+  else if(period==="week"){
+    const d=new Date(now); const day=d.getDay()||7; d.setDate(d.getDate()-day+1); from=d.toISOString().slice(0,10);
+    const e=new Date(d); e.setDate(e.getDate()+6); to=e.toISOString().slice(0,10);
+  } else if(period==="year"){from=`${now.getFullYear()}-01-01`;to=`${now.getFullYear()}-12-31`}
+  else {from=`${now.getFullYear()}-${pad(now.getMonth()+1)}-01`;to=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(daysInMonth(now.getFullYear(),now.getMonth()))}`}
+  const apps=state.appointments.filter(a=>a.date>=from&&a.date<=to&&a.paymentStatus==="paid");
+  const exps=state.expenses.filter(e=>e.date>=from&&e.date<=to);
+  const revenue=apps.reduce((s,a)=>s+Number(a.price||0),0);
+  const expenses=exps.reduce((s,e)=>s+Number(e.amount||0),0);
+  return {from,to,apps,exps,revenue,expenses,profit:revenue-expenses,avg:apps.length?revenue/apps.length:0};
+}
+function layout(title, subtitle="", actions=""){
+  return `<div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">B</span><span>Beauty Master</span></div>
+      <nav class="nav">${navItems.map(([r,i,l])=>`<button data-route="${r}" class="${route===r?"active":""}"><span class="nav-icon">${i}</span>${l}</button>`).join("")}</nav>
+      <div class="sidebar-footer">Личный кабинет мастера<br>Данные хранятся локально</div>
+    </aside>
+    <main class="main"><div class="content">
+      <header class="topbar"><div><div class="eyebrow">${subtitle}</div><h1>${title}</h1></div><div class="top-actions">${actions}</div></header>
+      ${page()}
+    </div></main>
+    <nav class="bottom-nav">${navItems.map(([r,i,l])=>`<button data-route="${r}" class="${route===r?"active":""} ${r==="new"?"add":""}"><span class="nav-icon">${i}</span><span>${l}</span></button>`).join("")}</nav>
+    <div id="modal-root"></div>
+  </div>`;
+}
+function page(){switch(route){
+  case "home": return home();
+  case "calendar": return calendar();
+  case "clients": return clients();
+  case "reminders": return reminders();
+  case "more": return more();
+  case "finance": return finance();
+  case "statistics": return statistics();
+  case "services": return servicesPage();
+  case "expenses": return expensesPage();
+  case "goals": return goalsPage();
+  case "settings": return settingsPage();
+  case "new": return appointmentForm();
+  default:return home();
+}}
+
+function home(){
+  const c=calc("day"), today=isoToday(), apps=apptsForDate(today);
+  const future=state.reminders.filter(r=>!r.done).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  return layout("Сегодня",fmtDate(today,{day:"numeric",month:"long",year:"numeric"}),`<button class="btn btn-primary" data-action="new-appointment">+ Добавить визит</button>`)
+  +`<div class="grid metrics">
+    <div class="metric"><div class="metric-label">Выручка</div><div class="metric-value">${money(c.revenue)}</div><div class="metric-sub">оплаченные визиты</div></div>
+    <div class="metric"><div class="metric-label">Клиенты</div><div class="metric-value">${apps.length}</div><div class="metric-sub">за сегодня</div></div>
+    <div class="metric"><div class="metric-label">Средний чек</div><div class="metric-value">${money(c.avg)}</div><div class="metric-sub">за оплаченный визит</div></div>
+    <div class="metric success"><div class="metric-label">Чистыми</div><div class="metric-value">${money(c.profit)}</div><div class="metric-sub">выручка − расходы</div></div>
+  </div>
+  <div class="grid two-col section">
+    <section class="card"><div class="section-head"><h2>Записи на сегодня</h2><span class="kpi-note">${apps.length} ${plural(apps.length,"визит","визита","визитов")}</span></div>
+      ${apps.length?`<div class="list">${apps.map(a=>appointmentRow(a)).join("")}</div>`:`<div class="empty"><strong>Сегодня записей нет</strong>Добавьте первый визит.</div>`}
+      <button class="btn btn-primary" style="width:100%;margin-top:12px" data-action="new-appointment">+ Добавить визит</button>
+    </section>
+    <section class="card"><div class="section-head"><h2>Ближайшее</h2><button class="btn btn-ghost" data-route="reminders">Все</button></div>
+      ${future.length?`<div class="reminder-list">${future.map(reminderCompact).join("")}</div>`:`<div class="empty"><strong>Ничего срочного</strong>Напоминаний нет.</div>`}
+    </section>
+  </div>`;
+}
+function appointmentRow(a){
+  const c=client(a.clientId), s=service(a.serviceId);
+  return `<button class="list-row" style="width:100%;border:0;background:none;text-align:left" data-action="view-appointment" data-id="${a.id}">
+    <div style="width:48px;font-weight:800">${a.time}</div><div class="avatar">${initials(c?.name)}</div>
+    <div class="row-main"><div class="row-title">${escapeHTML(c?.name||"Удалённый клиент")}</div><div class="row-meta">${escapeHTML(s?.name||"Услуга")}</div></div>
+    <div class="row-right"><div class="price">${money(a.price)}</div><span class="status ${a.paymentStatus==="paid"?"status-paid":"status-unpaid"}">${a.paymentStatus==="paid"?"Оплачено":"Не оплачено"}</span></div>
+  </button>`;
+}
+function reminderCompact(r){
+  const d=daysDiff(r.date,isoToday());
+  const status=d<0?"status-overdue":d===0?"status-today":"status-soon";
+  const label=d<0?"Просрочено":d===0?"Сегодня":`через ${d} ${plural(d,"день","дня","дней")}`;
+  return `<div class="reminder"><div class="reminder-icon">♧</div><div class="reminder-body"><div class="reminder-title">${escapeHTML(r.title)}</div><div class="reminder-meta">${money(r.amount||0)} · ${fmtDate(r.date,{day:"numeric",month:"short"})}</div></div><span class="status ${status}">${label}</span></div>`;
+}
+
+function calendar(){
+  const y=calendarDate.getFullYear(), m=calendarDate.getMonth(), key=`${y}-${pad(m+1)}`, first=new Date(y,m,1), offset=(first.getDay()+6)%7, total=daysInMonth(y,m);
+  let cells=[];
+  for(let i=0;i<offset;i++) cells.push(`<div class="cal-day muted"></div>`);
+  for(let d=1;d<=total;d++){
+    const iso=dateISO(y,m,d), apps=apptsForDate(iso);
+    cells.push(`<button class="cal-day ${iso===selectedDate?"selected":""}" data-action="select-date" data-date="${iso}">
+      <div class="cal-num">${d}</div>${apps.length?`<div class="cal-dot">● ${apps.length} ${plural(apps.length,"визит","визита","визитов")}</div>`:""}
+    </button>`);
+  }
+  const selected=apptsForDate(selectedDate);
+  return layout("Календарь","Расписание работы",`<button class="btn btn-primary" data-action="new-appointment">+ Добавить визит</button>`)
+  +`<section class="card"><div class="section-head"><div class="inline-actions"><button class="icon-btn" data-action="prev-month">‹</button><h2 style="min-width:150px;text-align:center">${new Intl.DateTimeFormat("ru-RU",{month:"long",year:"numeric"}).format(calendarDate)}</h2><button class="icon-btn" data-action="next-month">›</button></div><button class="btn" data-action="today-calendar">Сегодня</button></div>
+  <div class="calendar-wrap"><div class="calendar">${["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(x=>`<div class="cal-head">${x}</div>`).join("")}${cells.join("")}</div></div>
+  <div class="day-detail"><div class="section-head"><h2>${fmtDate(selectedDate,{day:"numeric",month:"long",year:"numeric"})}</h2><span class="kpi-note">${selected.length} ${plural(selected.length,"визит","визита","визитов")}</span></div>
+  ${selected.length?`<div class="list">${selected.map(appointmentRow).join("")}</div>`:`<div class="empty"><strong>Записей нет</strong>На этот день ничего не запланировано.</div>`}
+  </div></section>`;
+}
+
+function clients(){
+  return layout("Клиенты","Справочник мастера",`<button class="btn btn-primary" data-action="new-client">+ Добавить клиента</button>`)
+  +`<section class="card"><div class="searchbar"><input id="client-search" class="input" placeholder="Поиск по имени или телефону"><button class="icon-btn" title="Добавить" data-action="new-client">+</button></div><div id="client-list">${clientList(state.clients)}</div></section>`;
+}
+function clientList(list){
+  if(!list.length)return `<div class="empty"><strong>Клиентов пока нет</strong>Добавьте первого клиента.</div>`;
+  return `<div class="list">${list.map(c=>{
+    const apps=state.appointments.filter(a=>a.clientId===c.id), paid=apps.filter(a=>a.paymentStatus==="paid"), spent=paid.reduce((s,a)=>s+Number(a.price||0),0);
+    const last=apps.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time))[0];
+    return `<button class="list-row" style="width:100%;border:0;background:none;text-align:left" data-action="view-client" data-id="${c.id}">
+      <div class="avatar">${initials(c.name)}</div><div class="row-main"><div class="row-title">${escapeHTML(c.name)} ${c.vip?'<span class="vip">VIP</span>':""}</div><div class="row-meta">${escapeHTML(c.phone||"Телефон не указан")} · ${last?shortDate(last.date):"нет визитов"}</div></div>
+      <div class="row-right"><div class="price">${money(spent)}</div><div class="row-meta">${apps.length} ${plural(apps.length,"визит","визита","визитов")}</div></div>
+    </button>`;
+  }).join("")}</div>`;
+}
+
+function clientDetail(c){
+  const apps=state.appointments.filter(a=>a.clientId===c.id).sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));
+  const paid=apps.filter(a=>a.paymentStatus==="paid"), spent=paid.reduce((s,a)=>s+Number(a.price||0),0), avg=paid.length?spent/paid.length:0;
+  return `<div class="modal-backdrop" data-action="close-modal"><div class="modal">
+    <div class="modal-head"><div class="profile-head"><div class="avatar large">${initials(c.name)}</div><div class="profile-info"><div class="profile-name">${escapeHTML(c.name)} ${c.vip?'<span class="vip">VIP</span>':""}</div><div class="muted small">${escapeHTML(c.phone||"Телефон не указан")}</div></div></div><button class="icon-btn" data-action="close-modal">×</button></div>
+    <div class="stat-grid"><div class="stat-box"><div class="v">${apps.length}</div><div class="l">Всего визитов</div></div><div class="stat-box"><div class="v">${money(spent)}</div><div class="l">Потрачено</div></div><div class="stat-box"><div class="v">${money(avg)}</div><div class="l">Средний чек</div></div></div>
+    <div class="divider"></div><div class="section-head"><h3>Следующий визит</h3><span class="kpi-note">${apps.find(a=>a.date>=isoToday())?fmtDate(apps.find(a=>a.date>=isoToday()).date):"не запланирован"}</span></div>
+    ${c.preferences||c.notes?`<div class="notice"><b>Предпочтения:</b> ${escapeHTML(c.preferences||"—")}<br><b>Заметки:</b> ${escapeHTML(c.notes||"—")}</div>`:""}
+    <div class="section"><div class="section-head"><h3>История визитов</h3></div>${apps.length?`<div class="list">${apps.map(a=>`<button class="list-row" style="width:100%;border:0;background:none;text-align:left" data-action="view-appointment" data-id="${a.id}"><div class="row-main"><div class="row-title">${fmtDate(a.date,{day:"numeric",month:"long",year:"numeric"})}</div><div class="row-meta">${escapeHTML(service(a.serviceId)?.name||"Услуга")} · ${escapeHTML(a.comment||"")}</div></div><div class="row-right"><div class="price">${money(a.price)}</div><span class="status ${a.paymentStatus==="paid"?"status-paid":"status-unpaid"}">${a.paymentStatus==="paid"?"Оплачено":"Не оплачено"}</span></div></button>`).join("")}</div>`:`<div class="empty"><strong>История пуста</strong></div>`}</div>
+    <div class="form-actions"><button class="btn" data-action="edit-client" data-id="${c.id}">Редактировать</button><button class="btn btn-primary" data-action="new-appointment" data-client="${c.id}">+ Добавить визит</button></div>
+  </div></div>`;
+}
+
+function reminders(){
+  let items=state.reminders.filter(r=>!r.done);
+  if(reminderTab==="done") items=state.reminders.filter(r=>r.done);
+  if(reminderTab==="soon") items=state.reminders.filter(r=>!r.done && daysDiff(r.date,isoToday())>=1 && daysDiff(r.date,isoToday())<=14);
+  if(reminderTab==="today") items=state.reminders.filter(r=>!r.done && daysDiff(r.date,isoToday())<=0);
+  items.sort((a,b)=>a.date.localeCompare(b.date));
+  return layout("Напоминания","Платежи, закупки и рабочие задачи",`<button class="btn btn-primary" data-action="new-reminder">+ Новое напоминание</button>`)
+  +`<section class="card"><div class="tabs">${[["today","Сегодня"],["soon","Скоро"],["all","Все"],["done","Выполнено"]].map(([k,l])=>`<button class="tab ${reminderTab===k?"active":""}" data-action="reminder-tab" data-tab="${k}">${l}</button>`).join("")}</div>
+  <div class="reminder-list" style="margin-top:14px">${items.length?items.map(reminderFull).join(""):`<div class="empty"><strong>Здесь пусто</strong>Нет задач для этого фильтра.</div>`}</div></section>`;
+}
+function reminderFull(r){
+  const d=daysDiff(r.date,isoToday()), status=d<0?"status-overdue":d===0?"status-today":"status-soon", label=d<0?"Просрочено":d===0?"Сегодня":`через ${d} ${plural(d,"день","дня","дней")}`;
+  return `<div class="reminder"><div class="reminder-icon">${r.type==="Платёж"?"₽":r.type==="Закупка"?"▧":"✓"}</div><div class="reminder-body"><div class="reminder-title">${escapeHTML(r.title)}</div><div class="reminder-meta">${escapeHTML(r.type)} · ${r.amount?money(r.amount):"без суммы"} · ${fmtDate(r.date,{day:"numeric",month:"long",year:"numeric"})}${r.repeat!=="none"?` · ${repeatLabel(r.repeat)}`:""}</div>${r.comment?`<div class="small" style="margin-top:5px">${escapeHTML(r.comment)}</div>`:""}</div><span class="status ${r.done?"status-done":status}">${r.done?"Выполнено":label}</span><div class="reminder-actions">${!r.done?`<button class="icon-btn" title="Выполнить" data-action="done-reminder" data-id="${r.id}">✓</button>`:""}<button class="icon-btn" title="Редактировать" data-action="edit-reminder" data-id="${r.id}">✎</button><button class="icon-btn" title="Удалить" data-action="delete-reminder" data-id="${r.id}">×</button></div></div>`;
+}
+function repeatLabel(x){return ({daily:"каждый день",weekly:"каждую неделю",monthly:"каждый месяц",yearly:"каждый год"})[x]||"без повтора"}
+
+function more(){
+  const items=[["finance","₽","Финансы","Выручка, расходы и прибыль"],["statistics","◔","Статистика","Показатели и услуги"],["services","◇","Услуги","Прайс и длительность"],["expenses","−","Расходы","Материалы, аренда и прочее"],["goals","◎","Цели","План дохода"],["settings","⚙","Настройки","Профиль, данные и экспорт"]];
+  return layout("Ещё","Разделы приложения")+`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${items.map(([r,i,t,d])=>`<button class="card" style="text-align:left;border:1px solid var(--line)" data-route="${r}"><div class="avatar" style="margin-bottom:12px">${i}</div><h3>${t}</h3><p class="muted small" style="margin-top:5px">${d}</p></button>`).join("")}</div>`;
+}
+
+function finance(){
+  const c=calc(financePeriod);
+  return layout("Финансы","Доходы и расходы")+`<section class="card"><div class="section-head"><div class="tabs">${["day","week","month","year"].map(k=>`<button class="tab ${financePeriod===k?"active":""}" data-action="finance-period" data-period="${k}">${({day:"День",week:"Неделя",month:"Месяц",year:"Год"})[k]}</button>`).join("")}</div></div>
+  <div class="grid metrics"><div class="metric"><div class="metric-label">Выручка</div><div class="metric-value">${money(c.revenue)}</div></div><div class="metric danger"><div class="metric-label">Расходы</div><div class="metric-value">${money(c.expenses)}</div></div><div class="metric success"><div class="metric-label">Чистая прибыль</div><div class="metric-value">${money(c.profit)}</div></div><div class="metric"><div class="metric-label">Средний чек</div><div class="metric-value">${money(c.avg)}</div></div></div>
+  <div class="section"><div class="section-head"><h2>Последние операции</h2></div><div class="list">${[...c.apps.map(a=>({date:a.date,title:service(a.serviceId)?.name||"Визит",amount:a.price,type:"Доход"})),...c.exps.map(e=>({date:e.date,title:e.name,amount:-e.amount,type:"Расход"}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12).map(x=>`<div class="list-row"><div class="row-main"><div class="row-title">${escapeHTML(x.title)}</div><div class="row-meta">${fmtDate(x.date,{day:"numeric",month:"short"})} · ${x.type}</div></div><div class="row-right"><div class="price" style="color:${x.amount<0?"var(--red)":"var(--green)"}">${x.amount>0?"+":""}${money(x.amount)}</div></div></div>`).join("")}</div></div></section>`;
+}
+
+function statistics(){
+  const c=calc("month"), byService={};
+  c.apps.forEach(a=>{const s=service(a.serviceId)?.name||"Другая";byService[s]=(byService[s]||0)+Number(a.price||0)});
+  const ranked=Object.entries(byService).sort((a,b)=>b[1]-a[1]); const max=ranked[0]?.[1]||1;
+  return layout("Статистика","Текущий месяц")+`<div class="grid metrics"><div class="metric"><div class="metric-label">Выручка</div><div class="metric-value">${money(c.revenue)}</div></div><div class="metric"><div class="metric-label">Визиты</div><div class="metric-value">${c.apps.length}</div></div><div class="metric"><div class="metric-label">Расходы</div><div class="metric-value">${money(c.expenses)}</div></div><div class="metric success"><div class="metric-label">Чистая прибыль</div><div class="metric-value">${money(c.profit)}</div></div></div>
+  <section class="card section"><div class="section-head"><h2>Услуги по выручке</h2></div>${ranked.length?`<div class="bar-list">${ranked.map(([name,val])=>`<div class="bar-row"><span>${escapeHTML(name)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.max(5,val/max*100)}%"></div></div><strong>${money(val)}</strong></div>`).join("")}</div>`:`<div class="empty">Нет данных</div>`}</section>
+  <section class="card section"><div class="section-head"><h2>Клиенты</h2></div><div class="list">${state.clients.map(cu=>{const n=state.appointments.filter(a=>a.clientId===cu.id&&a.paymentStatus==="paid"&&a.date.startsWith(monthKey(isoToday()))).length;return `<div class="list-row"><div class="avatar">${initials(cu.name)}</div><div class="row-main"><div class="row-title">${escapeHTML(cu.name)}</div><div class="row-meta">${n} ${plural(n,"визит","визита","визитов")} в этом месяце</div></div></div>`}).join("")}</div></section>`;
+}
+
+function servicesPage(){
+  return layout("Услуги","Прайс мастера",`<button class="btn btn-primary" data-action="new-service">+ Добавить услугу</button>`)
+  +`<section class="card"><div class="list">${state.services.map(s=>`<div class="list-row"><div class="avatar">◇</div><div class="row-main"><div class="row-title">${escapeHTML(s.name)}</div><div class="row-meta">${escapeHTML(s.category)} · ${durationLabel(s.duration)}</div></div><div class="row-right"><div class="price">${money(s.price)}</div><div class="inline-actions" style="justify-content:flex-end;margin-top:6px"><button class="icon-btn" data-action="edit-service" data-id="${s.id}">✎</button><button class="icon-btn" data-action="delete-service" data-id="${s.id}">×</button></div></div></div>`).join("")}</div></section>`;
+}
+function durationLabel(min){if(min<60)return `${min} мин`;return `${Math.floor(min/60)} ч${min%60?` ${min%60} мин`:""}`}
+
+function expensesPage(){
+  const items=state.expenses.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  return layout("Расходы","Все расходы мастера",`<button class="btn btn-primary" data-action="new-expense">+ Добавить расход</button>`)
+  +`<section class="card"><div class="list">${items.length?items.map(e=>`<div class="list-row"><div class="avatar" style="color:var(--red);background:var(--red-soft)">−</div><div class="row-main"><div class="row-title">${escapeHTML(e.name)}</div><div class="row-meta">${escapeHTML(e.category)} · ${fmtDate(e.date,{day:"numeric",month:"short",year:"numeric"})}</div></div><div class="row-right"><div class="price" style="color:var(--red)">−${money(e.amount)}</div><div class="inline-actions" style="justify-content:flex-end;margin-top:6px"><button class="icon-btn" data-action="edit-expense" data-id="${e.id}">✎</button><button class="icon-btn" data-action="delete-expense" data-id="${e.id}">×</button></div></div></div>`).join(""):`<div class="empty"><strong>Расходов пока нет</strong></div>`}</div></section>`;
+}
+
+function goalsPage(){
+  const current=monthKey(isoToday()), goal=state.goals.find(g=>g.period===current)||state.goals[0], revenue=calc("month").revenue;
+  const pct=goal?Math.min(100,revenue/goal.amount*100):0;
+  return layout("Цели","План дохода",`<button class="btn btn-primary" data-action="new-goal">+ Новая цель</button>`)
+  +`<section class="card"><div class="section-head"><h2>${escapeHTML(goal?.name||"Цель месяца")}</h2><span class="kpi-note">${current}</span></div><div class="metric-value">${money(revenue)}</div><div class="muted small" style="margin-top:4px">из ${money(goal?.amount||0)}</div><div class="progress" style="margin-top:14px"><div style="width:${pct}%"></div></div><div class="section-head" style="margin-top:10px"><span class="small">${Math.round(pct)}%</span><span class="small muted">Осталось ${money(Math.max(0,(goal?.amount||0)-revenue))}</span></div>${goal?`<div class="form-actions"><button class="btn" data-action="edit-goal" data-id="${goal.id}">Редактировать</button><button class="btn btn-danger" data-action="delete-goal" data-id="${goal.id}">Удалить</button></div>`:""}</section>`;
+}
+
+function settingsPage(){
+  const s=state.settings;
+  return layout("Настройки","Профиль и данные")+`<section class="card"><h2>Профиль мастера</h2><div class="form-grid" style="margin-top:14px"><div class="field"><label>Имя</label><input id="set-name" class="input" value="${escapeHTML(s.masterName)}"></div><div class="field"><label>Название студии</label><input id="set-studio" class="input" value="${escapeHTML(s.studioName)}"></div><div class="field"><label>Телефон</label><input id="set-phone" class="input" value="${escapeHTML(s.phone)}"></div><div class="field"><label>Валюта</label><input id="set-currency" class="input" value="${escapeHTML(s.currency)}"></div><div class="field"><label>Начало рабочего дня</label><input id="set-start" class="input" type="time" value="${s.workStart}"></div><div class="field"><label>Конец рабочего дня</label><input id="set-end" class="input" type="time" value="${s.workEnd}"></div></div><div class="form-actions"><button class="btn btn-primary" data-action="save-settings">Сохранить</button></div>
+  <div class="divider"></div><h2>Данные</h2><div class="settings-list"><div class="settings-item"><div><b>Экспорт</b><div class="small muted">Сохранить полную резервную копию JSON</div></div><button class="btn" data-action="export">Экспортировать</button></div><div class="settings-item"><div><b>Импорт</b><div class="small muted">Восстановить данные из JSON-файла</div></div><button class="btn" data-action="import">Импортировать</button></div><div class="settings-item"><div><b>Очистить все данные</b><div class="small muted">Удалит локальные данные приложения</div></div><button class="btn btn-danger" data-action="clear-data">Очистить</button></div></div></section>`;
+}
+
+function appointmentForm(existing=null, preClient=""){
+  const a=existing||{clientId:preClient,date:isoToday(),time:"10:00",serviceId:"",price:"",paymentMethod:"Карта",paymentStatus:"paid",comment:""};
+  return `<div class="modal-backdrop" data-action="close-modal"><div class="modal"><div class="modal-head"><div><div class="eyebrow">${existing?"Редактирование":"Новый визит"}</div><h2>${existing?"Карточка визита":"Добавить визит"}</h2></div><button class="icon-btn" data-action="close-modal">×</button></div>
+  <div class="form-grid"><div class="field"><label>Клиент</label><select id="f-client" class="select"><option value="">Выберите клиента</option>${state.clients.map(c=>`<option value="${c.id}" ${a.clientId===c.id?"selected":""}>${escapeHTML(c.name)}</option>`).join("")}</select></div><div class="field"><label>Услуга</label><select id="f-service" class="select"><option value="">Выберите услугу</option>${state.services.map(s=>`<option value="${s.id}" ${a.serviceId===s.id?"selected":""}>${escapeHTML(s.name)} — ${money(s.price)}</option>`).join("")}</select></div><div class="field"><label>Дата</label><input id="f-date" class="input" type="date" value="${a.date}"></div><div class="field"><label>Время</label><input id="f-time" class="input" type="time" value="${a.time}"></div><div class="field"><label>Стоимость</label><input id="f-price" class="input" type="number" min="0" step="50" value="${a.price}"></div><div class="field"><label>Способ оплаты</label><select id="f-payment" class="select">${["Наличные","Карта","Перевод","Другое"].map(x=>`<option ${a.paymentMethod===x?"selected":""}>${x}</option>`).join("")}</select></div><div class="field"><label>Статус оплаты</label><select id="f-status" class="select"><option value="paid" ${a.paymentStatus==="paid"?"selected":""}>Оплачено</option><option value="unpaid" ${a.paymentStatus==="unpaid"?"selected":""}>Не оплачено</option></select></div><div class="field full"><label>Комментарий</label><textarea id="f-comment" class="textarea" placeholder="Комментарий к визиту">${escapeHTML(a.comment||"")}</textarea></div></div>
+  <div class="form-actions"><button class="btn" data-action="close-modal">Отмена</button><button class="btn btn-primary" data-action="save-appointment" data-id="${existing?.id||""}">Сохранить</button></div></div></div>`;
+}
+
+function clientForm(existing=null){
+  const c=existing||{name:"",phone:"",preferences:"",notes:"",vip:false};
+  return `<div class="modal-backdrop" data-action="close-modal"><div class="modal"><div class="modal-head"><div><div class="eyebrow">${existing?"Редактирование":"Новый клиент"}</div><h2>${existing?"Карточка клиента":"Добавить клиента"}</h2></div><button class="icon-btn" data-action="close-modal">×</button></div><div class="form-grid"><div class="field full"><label>Имя</label><input id="c-name" class="input" value="${escapeHTML(c.name)}" placeholder="Имя и фамилия"></div><div class="field"><label>Телефон</label><input id="c-phone" class="input" value="${escapeHTML(c.phone)}" placeholder="+7 ..."></div><div class="field"><label>VIP</label><label class="switch"><input id="c-vip" type="checkbox" ${c.vip?"checked":""}> <span>VIP-клиент</span></label></div><div class="field full"><label>Предпочтения</label><input id="c-pref" class="input" value="${escapeHTML(c.preferences)}" placeholder="Оттенки, форма, пожелания"></div><div class="field full"><label>Заметки</label><textarea id="c-notes" class="textarea">${escapeHTML(c.notes)}</textarea></div></div><div class="form-actions"><button class="btn" data-action="close-modal">Отмена</button><button class="btn btn-primary" data-action="save-client" data-id="${existing?.id||""}">Сохранить</button></div></div></div>`;
+}
+
+function serviceForm(existing=null){
+  const s=existing||{name:"",price:"",duration:60,category:"Уход",description:""};
+  return `<div class="modal-backdrop" data-action="close-modal"><div class="modal"><div class="modal-head"><div><div class="eyebrow">${existing?"Редактирование":"Новая услуга"}</div><h2>${existing?"Карточка услуги":"Добавить услугу"}</h2></div><button class="icon-btn" data-action="close-modal">×</button></div><div class="form-grid"><div class="field full"><label>Название услуги</label><input id="s-name" class="input" value="${escapeHTML(s.name)}"></div><div class="field"><label>Цена</label><input id="s-price" class="input" type="number" min="0" value="${s.price}"></div><div class="field"><label>Длительность, минут</label><input id="s-duration" class="input" type="number" min="5" step="5" value="${s.duration}"></div><div class="field"><label>Категория</label><input id="s-category" class="input" value="${escapeHTML(s.category)}"></div><div class="field full"><label>Описание</label><textarea id="s-desc" class="textarea">${escapeHTML(s.description)}</textarea></div></div><div class="form-actions"><button class="btn" data-action="close-modal">Отмена</button><button class="btn btn-primary" data-action="save-service" data-id="${existing?.id||""}">Сохранить</button></div></div></div>`;
+}
+function expenseForm(existing=null){
+  const e=existing||{name:"",category:"Материалы",amount:"",date:isoToday(),comment:""};
+  return `<div class="modal-backdrop" data-action="close-modal"><div class="modal"><div class="modal-head"><div><div class="eyebrow">${existing?"Редактирование":"Новый расход"}</div><h2>${existing?"Карточка расхода":"Добавить расход"}</h2></div><button class="icon-btn" data-action="close-modal">×</button></div><div class="form-grid"><div class="field full"><label>Название</label><input id="e-name" class="input" value="${escapeHTML(e.name)}"></div><div class="field"><label>Категория</label><select id="e-category" class="select">${["Материалы","Расходники","Аренда","Реклама","Оборудование","Обучение","Интернет/телефон","Прочее"].map(x=>`<option ${e.category===x?"selected":""}>${x}</option>`).join("")}</select></div><div class="field"><label>Сумма</label><input id="e-amount" class="input" type="number" min="0" value="${e.amount}"></div><div class="field"><label>Дата</label><input id="e-date" class="input" type="date" value="${e.date}"></div><div class="field full"><label>Комментарий</label><textarea id="e-comment" class="textarea">${escapeHTML(e.comment)}</textarea></div></div><div class="form-actions"><button class="btn" data-action="close-modal">Отмена</button><button class="btn btn-primary" data-action="save-expense" data-id="${existing?.id||""}">Сохранить</button></div></div></div>`;
+}
+function reminderForm(existing=null){
+  const r=existing||{title:"",type:"Платёж",amount:"",date:isoToday(),repeat:"none",advance:1,comment:""};
+  return `<div class="modal-backdrop" data-action="close-modal"><div class="modal"><div class="modal-head"><div><div class="eyebrow">${existing?"Редактирование":"Новое напоминание"}</div><h2>${existing?"Карточка напоминания":"Добавить напоминание"}</h2></div><button class="icon-btn" data-action="close-modal">×</button></div><div class="form-grid"><div class="field full"><label>Название</label><input id="r-title" class="input" value="${escapeHTML(r.title)}" placeholder="Аренда кабинета"></div><div class="field"><label>Тип</label><select id="r-type" class="select">${["Платёж","Закупка","Обслуживание","Прочее"].map(x=>`<option ${r.type===x?"selected":""}>${x}</option>`).join("")}</select></div><div class="field"><label>Сумма</label><input id="r-amount" class="input" type="number" min="0" value="${r.amount}"></div><div class="field"><label>Дата</label><input id="r-date" class="input" type="date" value="${r.date}"></div><div class="field"><label>Повтор</label><select id="r-repeat" class="select">${[["none","Не повторять"],["daily","Каждый день"],["weekly","Каждую неделю"],["monthly","Каждый месяц"],["yearly","Каждый год"]].map(([v,l])=>`<option value="${v}" ${r.repeat===v?"selected":""}>${l}</option>`).join("")}</select></div><div class="field"><label>Напомнить заранее, дней</label><input id="r-advance" class="input" type="number" min="0" value="${r.advance}"></div><div class="field full"><label>Комментарий</label><textarea id="r-comment" class="textarea">${escapeHTML(r.comment)}</textarea></div></div><div class="form-actions"><button class="btn" data-action="close-modal">Отмена</button><button class="btn btn-primary" data-action="save-reminder" data-id="${existing?.id||""}">Сохранить</button></div></div></div>`;
+}
+function goalForm(existing=null){
+  const g=existing||{name:"Цель месяца",amount:200000,period:monthKey(isoToday())};
+  return `<div class="modal-backdrop" data-action="close-modal"><div class="modal"><div class="modal-head"><div><div class="eyebrow">${existing?"Редактирование":"Новая цель"}</div><h2>Цель дохода</h2></div><button class="icon-btn" data-action="close-modal">×</button></div><div class="form-grid"><div class="field full"><label>Название</label><input id="g-name" class="input" value="${escapeHTML(g.name)}"></div><div class="field"><label>Сумма</label><input id="g-amount" class="input" type="number" min="0" value="${g.amount}"></div><div class="field"><label>Месяц</label><input id="g-period" class="input" type="month" value="${g.period}"></div></div><div class="form-actions"><button class="btn" data-action="close-modal">Отмена</button><button class="btn btn-primary" data-action="save-goal" data-id="${existing?.id||""}">Сохранить</button></div></div></div>`;
+}
+function appointmentDetail(a){
+  const c=client(a.clientId), s=service(a.serviceId);
+  return `<div class="modal-backdrop" data-action="close-modal"><div class="modal"><div class="modal-head"><div><div class="eyebrow">Карточка визита</div><h2>${escapeHTML(s?.name||"Визит")}</h2></div><span class="status ${a.paymentStatus==="paid"?"status-paid":"status-unpaid"}">${a.paymentStatus==="paid"?"Оплачено":"Не оплачено"}</span></div><div class="settings-list"><div class="settings-item"><span>Клиент</span><b>${escapeHTML(c?.name||"—")}</b></div><div class="settings-item"><span>Дата и время</span><b>${fmtDate(a.date,{day:"numeric",month:"long",year:"numeric"})}, ${a.time}</b></div><div class="settings-item"><span>Услуга</span><b>${escapeHTML(s?.name||"—")}</b></div><div class="settings-item"><span>Стоимость</span><b>${money(a.price)}</b></div><div class="settings-item"><span>Способ оплаты</span><b>${escapeHTML(a.paymentMethod||"—")}</b></div><div class="settings-item"><span>Комментарий</span><b>${escapeHTML(a.comment||"—")}</b></div></div><div class="form-actions"><button class="btn" data-action="edit-appointment" data-id="${a.id}">Редактировать</button><button class="btn btn-danger" data-action="delete-appointment" data-id="${a.id}">Удалить</button></div></div></div>`;
+}
+
+function modal(html){document.querySelector("#modal-root").innerHTML=html}
+function closeModal(){document.querySelector("#modal-root").innerHTML=""}
+
+function render(){app.innerHTML=layout(route==="new"?"Добавить визит":(route==="more"?"Ещё":route==="home"?"Сегодня":route==="calendar"?"Календарь":route==="clients"?"Клиенты":route==="reminders"?"Напоминания":route==="finance"?"Финансы":route==="statistics"?"Статистика":route==="services"?"Услуги":route==="expenses"?"Расходы":route==="goals"?"Цели":"Настройки"),"Личный кабинет мастера");bind();}
+
+function bind(){
+  document.querySelectorAll("[data-route]").forEach(b=>b.addEventListener("click",()=>{route=b.dataset.route; if(route==="new"){route="home"; modal(appointmentForm())} render()}));
+  document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",handle));
+  document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>e.stopPropagation()));
+  const search=document.querySelector("#client-search"); if(search) search.addEventListener("input",e=>document.querySelector("#client-list").innerHTML=clientList(state.clients.filter(c=>(c.name+" "+c.phone).toLowerCase().includes(e.target.value.toLowerCase()))));
+  const fs=document.querySelector("#f-service"); if(fs) fs.addEventListener("change",()=>{const s=service(fs.value);const p=document.querySelector("#f-price");if(s&&p&&!p.dataset.manual)p.value=s.price});
+  const p=document.querySelector("#f-price"); if(p) p.addEventListener("input",()=>p.dataset.manual="1");
+}
+function handle(e){
+  const a=e.currentTarget.dataset.action, id=e.currentTarget.dataset.id;
+  if(a==="close-modal"){closeModal();return}
+  if(a==="new-appointment"){modal(appointmentForm(null,e.currentTarget.dataset.client||""));return}
+  if(a==="view-appointment"){const x=state.appointments.find(v=>v.id===id);if(x)modal(appointmentDetail(x));return}
+  if(a==="edit-appointment"){const x=state.appointments.find(v=>v.id===id);if(x)modal(appointmentForm(x));return}
+  if(a==="save-appointment"){saveAppointment(id);return}
+  if(a==="delete-appointment"){confirmDelete("Удалить этот визит?",()=>{state.appointments=state.appointments.filter(x=>x.id!==id);save();closeModal();render();notify("Визит удалён")});return}
+  if(a==="new-client"){modal(clientForm());return}
+  if(a==="view-client"){const x=client(id);if(x)modal(clientDetail(x));return}
+  if(a==="edit-client"){const x=client(id);if(x)modal(clientForm(x));return}
+  if(a==="save-client"){saveClient(id);return}
+  if(a==="new-service"){modal(serviceForm());return}
+  if(a==="edit-service"){const x=service(id);if(x)modal(serviceForm(x));return}
+  if(a==="save-service"){saveService(id);return}
+  if(a==="delete-service"){confirmDelete("Удалить услугу?",()=>{state.services=state.services.filter(x=>x.id!==id);save();render();notify("Услуга удалена")});return}
+  if(a==="new-expense"){modal(expenseForm());return}
+  if(a==="edit-expense"){const x=state.expenses.find(v=>v.id===id);if(x)modal(expenseForm(x));return}
+  if(a==="save-expense"){saveExpense(id);return}
+  if(a==="delete-expense"){confirmDelete("Удалить расход?",()=>{state.expenses=state.expenses.filter(x=>x.id!==id);save();render();notify("Расход удалён")});return}
+  if(a==="new-reminder"){modal(reminderForm());return}
+  if(a==="edit-reminder"){const x=state.reminders.find(v=>v.id===id);if(x)modal(reminderForm(x));return}
+  if(a==="save-reminder"){saveReminder(id);return}
+  if(a==="delete-reminder"){confirmDelete("Удалить напоминание?",()=>{state.reminders=state.reminders.filter(x=>x.id!==id);save();render();notify("Напоминание удалено")});return}
+  if(a==="done-reminder"){completeReminder(id);return}
+  if(a==="reminder-tab"){reminderTab=e.currentTarget.dataset.tab;render();return}
+  if(a==="prev-month"){calendarDate.setMonth(calendarDate.getMonth()-1);render();return}
+  if(a==="next-month"){calendarDate.setMonth(calendarDate.getMonth()+1);render();return}
+  if(a==="today-calendar"){calendarDate=new Date();selectedDate=isoToday();render();return}
+  if(a==="select-date"){selectedDate=e.currentTarget.dataset.date;render();return}
+  if(a==="finance-period"){financePeriod=e.currentTarget.dataset.period;render();return}
+  if(a==="new-goal"){modal(goalForm());return}
+  if(a==="edit-goal"){const x=state.goals.find(v=>v.id===id);if(x)modal(goalForm(x));return}
+  if(a==="save-goal"){saveGoal(id);return}
+  if(a==="delete-goal"){confirmDelete("Удалить цель?",()=>{state.goals=state.goals.filter(x=>x.id!==id);save();render();notify("Цель удалена")});return}
+  if(a==="save-settings"){state.settings.masterName=document.querySelector("#set-name").value.trim();state.settings.studioName=document.querySelector("#set-studio").value.trim();state.settings.phone=document.querySelector("#set-phone").value.trim();state.settings.currency=document.querySelector("#set-currency").value.trim()||"₽";state.settings.workStart=document.querySelector("#set-start").value;state.settings.workEnd=document.querySelector("#set-end").value;save();render();notify("Настройки сохранены");return}
+  if(a==="export"){exportData();return}
+  if(a==="import"){importData();return}
+  if(a==="clear-data"){confirmDelete("Удалить ВСЕ локальные данные приложения? Это действие нельзя отменить.",()=>{resetState();state=loadState();route="home";render();notify("Данные очищены")});return}
+}
+function saveAppointment(id){
+  const data={clientId:document.querySelector("#f-client").value,date:document.querySelector("#f-date").value,time:document.querySelector("#f-time").value,serviceId:document.querySelector("#f-service").value,price:Number(document.querySelector("#f-price").value||0),paymentMethod:document.querySelector("#f-payment").value,paymentStatus:document.querySelector("#f-status").value,comment:document.querySelector("#f-comment").value.trim()};
+  if(!data.clientId||!data.date||!data.time||!data.serviceId){notify("Заполните клиента, услугу, дату и время");return}
+  if(id){Object.assign(state.appointments.find(x=>x.id===id),data)}else state.appointments.push({id:uid("a"),...data});
+  save();closeModal();route="home";render();notify(id?"Визит обновлён":"Визит сохранён");
+}
+function saveClient(id){
+  const data={name:document.querySelector("#c-name").value.trim(),phone:document.querySelector("#c-phone").value.trim(),preferences:document.querySelector("#c-pref").value.trim(),notes:document.querySelector("#c-notes").value.trim(),vip:document.querySelector("#c-vip").checked};
+  if(!data.name){notify("Введите имя клиента");return}
+  if(id)Object.assign(client(id),data);else state.clients.push({id:uid("c"),...data});
+  save();closeModal();render();notify(id?"Клиент обновлён":"Клиент добавлен");
+}
+function saveService(id){
+  const data={name:document.querySelector("#s-name").value.trim(),price:Number(document.querySelector("#s-price").value||0),duration:Number(document.querySelector("#s-duration").value||0),category:document.querySelector("#s-category").value.trim()||"Прочее",description:document.querySelector("#s-desc").value.trim()};
+  if(!data.name){notify("Введите название услуги");return}
+  if(id)Object.assign(service(id),data);else state.services.push({id:uid("s"),...data});
+  save();closeModal();render();notify(id?"Услуга обновлена":"Услуга добавлена");
+}
+function saveExpense(id){
+  const data={name:document.querySelector("#e-name").value.trim(),category:document.querySelector("#e-category").value,amount:Number(document.querySelector("#e-amount").value||0),date:document.querySelector("#e-date").value,comment:document.querySelector("#e-comment").value.trim()};
+  if(!data.name||!data.date){notify("Заполните название и дату");return}
+  if(id)Object.assign(state.expenses.find(x=>x.id===id),data);else state.expenses.push({id:uid("e"),...data});
+  save();closeModal();render();notify(id?"Расход обновлён":"Расход добавлен");
+}
+function saveReminder(id){
+  const data={title:document.querySelector("#r-title").value.trim(),type:document.querySelector("#r-type").value,amount:Number(document.querySelector("#r-amount").value||0),date:document.querySelector("#r-date").value,repeat:document.querySelector("#r-repeat").value,advance:Number(document.querySelector("#r-advance").value||0),comment:document.querySelector("#r-comment").value.trim(),done:false};
+  if(!data.title||!data.date){notify("Заполните название и дату");return}
+  if(id){const old=state.reminders.find(x=>x.id===id);Object.assign(old,data)}
+  else state.reminders.push({id:uid("r"),...data});
+  save();closeModal();render();notify(id?"Напоминание обновлено":"Напоминание создано");
+}
+function completeReminder(id){
+  const r=state.reminders.find(x=>x.id===id);if(!r)return;
+  r.done=true;
+  if(r.repeat!=="none"){
+    state.reminders.push({...r,id:uid("r"),date:addRepeat(r.date,r.repeat),done:false});
+  }
+  save();render();notify(r.repeat!=="none"?"Выполнено. Следующая дата создана":"Напоминание выполнено");
+}
+function saveGoal(id){
+  const data={name:document.querySelector("#g-name").value.trim(),amount:Number(document.querySelector("#g-amount").value||0),period:document.querySelector("#g-period").value};
+  if(!data.name||!data.period){notify("Заполните название и месяц");return}
+  if(id)Object.assign(state.goals.find(x=>x.id===id),data);else state.goals.push({id:uid("g"),...data});
+  save();closeModal();render();notify(id?"Цель обновлена":"Цель создана");
+}
+function confirmDelete(text,fn){
+  modal(`<div class="modal-backdrop"><div class="modal"><div class="modal-head"><div><div class="eyebrow">Подтверждение</div><h2>${escapeHTML(text)}</h2></div><button class="icon-btn" data-action="close-modal">×</button></div><p class="muted">Это действие нельзя отменить.</p><div class="form-actions"><button class="btn" data-action="close-modal">Отмена</button><button class="btn btn-danger" id="confirm-delete">Удалить</button></div></div></div>`);
+  document.querySelector("#confirm-delete").addEventListener("click",()=>{fn()});
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}), url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.href=url;a.download=`beauty-master-backup-${isoToday()}.json`;a.click();URL.revokeObjectURL(url);notify("Экспорт готов");
+}
+function importData(){
+  const input=document.createElement("input");input.type="file";input.accept="application/json";
+  input.onchange=()=>{const f=input.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);if(!parsed.clients||!parsed.appointments||!parsed.services)throw new Error("Неверный формат");state={...loadState(),...parsed};save();render();notify("Данные импортированы")}catch(e){notify("Не удалось импортировать JSON")}};reader.readAsText(f)};
+  input.click();
+}
+
+document.addEventListener("click",e=>{
+  if(e.target.matches(".modal-backdrop") && e.target.dataset.action==="close-modal") closeModal();
+});
+render();
+
+</script>
+</body>
+</html>
